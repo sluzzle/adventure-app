@@ -1,0 +1,488 @@
+openapi: 3.0.1
+info:
+  title: Adventure Book API
+  description: "REST API for browsing adventure books and playing through games (sections,\
+    \ choices, consequences, HP, save/resume)."
+  version: 1.0.0
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+paths:
+  /api/games:
+    get:
+      tags:
+      - game-controller
+      operationId: listGames
+      parameters:
+      - name: playerId
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GameSummaryDto'
+    post:
+      tags:
+      - game-controller
+      operationId: startGame
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartGameRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameStateDto'
+  /api/games/{gameId}/stop:
+    post:
+      tags:
+      - game-controller
+      operationId: stop
+      parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameStateDto'
+  /api/games/{gameId}/resume:
+    post:
+      tags:
+      - game-controller
+      operationId: resume
+      parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameStateDto'
+  /api/games/{gameId}/pause:
+    post:
+      tags:
+      - game-controller
+      operationId: pause
+      parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameStateDto'
+  /api/games/{gameId}/choices:
+    post:
+      tags:
+      - game-controller
+      operationId: choose
+      parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChoiceRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameStateDto'
+  /api/books:
+    get:
+      tags:
+      - book-controller
+      operationId: listBooks
+      parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: difficulty
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - EASY
+          - MEDIUM
+          - HARD
+      - name: author
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookSummaryDto'
+    post:
+      tags:
+      - book-controller
+      operationId: addBook
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/BookDetailDto'
+  /api/books/{id}/categories:
+    post:
+      tags:
+      - book-controller
+      operationId: addCategory
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/BookDetailDto'
+  /api/games/{gameId}:
+    get:
+      tags:
+      - game-controller
+      operationId: getGame
+      parameters:
+      - name: gameId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/GameStateDto'
+  /api/books/{id}:
+    get:
+      tags:
+      - book-controller
+      operationId: getBook
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/BookDetailDto'
+  /api/books/{id}/categories/{category}:
+    delete:
+      tags:
+      - book-controller
+      operationId: removeCategory
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: category
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/BookDetailDto'
+components:
+  schemas:
+    StartGameRequest:
+      required:
+      - bookId
+      - playerId
+      type: object
+      properties:
+        bookId:
+          type: string
+        playerId:
+          type: string
+    GameStateDto:
+      type: object
+      properties:
+        gameId:
+          type: string
+        playerId:
+          type: string
+        bookId:
+          type: string
+        bookTitle:
+          type: string
+        health:
+          type: integer
+          format: int32
+        maxHealth:
+          type: integer
+          format: int32
+        status:
+          type: string
+          enum:
+          - IN_PROGRESS
+          - STOPPED
+          - WON
+          - DEAD
+        currentSection:
+          $ref: '#/components/schemas/SectionView'
+        visitedCount:
+          type: integer
+          format: int32
+        totalSections:
+          type: integer
+          format: int32
+        lastMessage:
+          type: string
+    OptionView:
+      type: object
+      properties:
+        index:
+          type: integer
+          format: int32
+        description:
+          type: string
+    SectionView:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        type:
+          type: string
+          enum:
+          - BEGIN
+          - NODE
+          - END
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionView'
+    ChoiceRequest:
+      required:
+      - optionIndex
+      type: object
+      properties:
+        optionIndex:
+          type: integer
+          format: int32
+    Consequence:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - LOSE_HEALTH
+          - GAIN_HEALTH
+        value:
+          type: integer
+          format: int32
+        text:
+          type: string
+    CreateBookRequest:
+      required:
+      - author
+      - difficulty
+      - sections
+      - title
+      type: object
+      properties:
+        title:
+          type: string
+        author:
+          type: string
+        difficulty:
+          type: string
+          enum:
+          - EASY
+          - MEDIUM
+          - HARD
+        categories:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+        sections:
+          type: array
+          items:
+            $ref: '#/components/schemas/Section'
+    Option:
+      type: object
+      properties:
+        description:
+          type: string
+        gotoId:
+          type: string
+        consequence:
+          $ref: '#/components/schemas/Consequence'
+    Section:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        type:
+          type: string
+          enum:
+          - BEGIN
+          - NODE
+          - END
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/Option'
+    BookDetailDto:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        difficulty:
+          type: string
+          enum:
+          - EASY
+          - MEDIUM
+          - HARD
+        categories:
+          type: array
+          items:
+            type: string
+        sectionCount:
+          type: integer
+          format: int32
+        valid:
+          type: boolean
+    CategoryRequest:
+      required:
+      - category
+      type: object
+      properties:
+        category:
+          type: string
+    GameSummaryDto:
+      type: object
+      properties:
+        gameId:
+          type: string
+        playerId:
+          type: string
+        bookId:
+          type: string
+        bookTitle:
+          type: string
+        health:
+          type: integer
+          format: int32
+        status:
+          type: string
+          enum:
+          - IN_PROGRESS
+          - STOPPED
+          - WON
+          - DEAD
+        updatedAt:
+          type: string
+          format: date-time
+    BookSummaryDto:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        difficulty:
+          type: string
+          enum:
+          - EASY
+          - MEDIUM
+          - HARD
+        categories:
+          type: array
+          items:
+            type: string
+        sectionCount:
+          type: integer
+          format: int32
+        valid:
+          type: boolean

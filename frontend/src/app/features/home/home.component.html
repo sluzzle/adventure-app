@@ -1,0 +1,113 @@
+<div class="page">
+  <header class="hero">
+    <h1>✨ Adventure Awaits ✨</h1>
+    <p>Embark on epic quests where every choice shapes your destiny.</p>
+    <div class="hero-stat">📖 {{ books().length }} Epic adventures available</div>
+  </header>
+
+  <main class="content">
+    @if (savedGames().length > 0) {
+      <section class="saved-games">
+        <h2>Continue your adventure</h2>
+        <div class="saved-list">
+          @for (g of savedGames(); track g) {
+            <button
+              class="saved-card"
+              type="button"
+              (click)="resumeGame(g)"
+              >
+              <span class="saved-title">{{ g.bookTitle }}</span>
+              <span class="saved-meta">❤️ {{ g.health }} &middot; {{ g.status === 'STOPPED' ? 'Paused' : 'In progress' }}</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    <h2 class="library-title">📚 The Adventure Library</h2>
+    <p class="library-sub">Choose your next adventure. Each book offers unique paths and multiple endings.</p>
+
+    <div class="search-row">
+      <input
+        type="text"
+        placeholder="Search by title or author..."
+        [value]="searchTerm()"
+        (input)="onSearchInput($any($event.target).value)"
+        />
+      @if (searchTerm() || selectedDifficulty() || selectedCategory()) {
+        <button type="button" class="clear-btn" (click)="clearFilters()">
+          Clear filters
+        </button>
+      }
+    </div>
+
+    <div class="filters">
+      @for (d of difficulties; track d) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="selectedDifficulty() === d"
+          (click)="toggleDifficulty(d)"
+          >
+          {{ d }}
+        </button>
+      }
+      @if (allCategories().length) {
+        <span class="filter-sep"></span>
+      }
+      @for (c of allCategories(); track c) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="selectedCategory() === c"
+          (click)="toggleCategory(c)"
+          >
+          {{ c }}
+        </button>
+      }
+    </div>
+
+    @if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
+    }
+    @if (loading()) {
+      <p class="loading">Loading books...</p>
+    }
+
+    @if (!loading()) {
+      <div class="book-grid">
+        @for (book of books(); track book) {
+          <article class="book-card" [class.invalid]="!book.valid">
+            <div class="book-card-body">
+              <h3>{{ book.title }}</h3>
+              <p class="author">by {{ book.author }}</p>
+              <div class="badges">
+                <span class="badge difficulty" [attr.data-level]="book.difficulty">{{ book.difficulty }}</span>
+                @for (c of book.categories; track c) {
+                  <span class="badge">{{ c }}</span>
+                }
+              </div>
+              <p class="section-count">{{ book.sectionCount }} chapter(s)</p>
+              @if (!book.valid) {
+                <div class="invalid-box">
+                  <strong>⚠ This book cannot be played.</strong>
+                </div>
+              }
+            </div>
+            <button
+              class="begin-btn"
+              type="button"
+              [disabled]="!book.valid || startingBookId() === book.id"
+              (click)="beginQuest(book)"
+              >
+              {{ startingBookId() === book.id ? 'Starting...' : (book.valid ? '⭐ Begin Quest' : 'Invalid Book') }}
+            </button>
+          </article>
+        }
+        @if (books().length === 0) {
+          <p class="empty">No books match your search/filters.</p>
+        }
+      </div>
+    }
+  </main>
+</div>

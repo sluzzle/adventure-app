@@ -1,0 +1,92 @@
+@if (!loading()) {
+  <div class="game-page">
+    @if (errorMessage()) {
+      <div class="error-panel">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" (click)="backToLibrary()">← Back to Library</button>
+      </div>
+    } @else {
+      @if (game(); as g) {
+        <header class="game-header">
+          <button type="button" class="link-btn" (click)="backToLibrary()">← Back to Library</button>
+          <span class="book-title">{{ g.bookTitle }}</span>
+          <div class="header-actions">
+            <div class="hp" [class.low]="g.health <= 3">❤️ {{ g.health }} / {{ g.maxHealth }}</div>
+            @if (g.status === 'IN_PROGRESS') {
+              <button
+                type="button"
+                class="save-btn"
+                (click)="saveProgress()"
+                >
+                💾 {{ savedNotice() ? 'Saved!' : 'Save Progress' }}
+              </button>
+            }
+            @if (g.status === 'IN_PROGRESS') {
+              <button type="button" class="pause-btn" (click)="pauseAndExit()">
+                ⏸ Pause &amp; Exit
+              </button>
+            }
+          </div>
+        </header>
+        <div class="hp-bar-track">
+          <div class="hp-bar-fill" [class.low]="g.health <= 3" [style.width.%]="healthPercent()"></div>
+        </div>
+        <div class="progress-label">Progression: {{ g.visitedCount }} / {{ g.totalSections }} sections visited</div>
+        <main class="story-card">
+          @switch (g.status) {
+            @case ('STOPPED') {
+              <div class="end-panel paused">
+                <h2>⏸ Adventure Paused</h2>
+                <p>Your progress has been saved. Resume whenever you're ready.</p>
+                <button type="button" class="primary-btn" (click)="resumeGame()">▶ Resume</button>
+              </div>
+            }
+            @case ('WON') {
+              <div class="end-panel won">
+                <h2>🏆 The End</h2>
+                <p class="section-text">{{ g.currentSection?.text }}</p>
+                <p class="end-note">You reached an ending with {{ g.health }} health remaining!</p>
+                <button type="button" class="primary-btn" (click)="backToLibrary()">Return to Library</button>
+              </div>
+            }
+            @case ('DEAD') {
+              <div class="end-panel dead">
+                <h2>💀 You Died</h2>
+                <p class="section-text">{{ g.currentSection?.text }}</p>
+                @if (g.lastMessage) {
+                  <p class="end-note">{{ g.lastMessage }}</p>
+                }
+                <button type="button" class="primary-btn" (click)="backToLibrary()">Return to Library</button>
+              </div>
+            }
+            @default {
+              <div class="playing">
+                @if (g.lastMessage) {
+                  <p class="consequence">{{ g.lastMessage }}</p>
+                }
+                <p class="section-text">{{ g.currentSection?.text }}</p>
+                <h3 class="choices-title">What do you choose?</h3>
+                <div class="options">
+                  @for (opt of g.currentSection?.options; track opt) {
+                    <button
+                      type="button"
+                      class="option-btn"
+                      [disabled]="choosingIndex() !== null"
+                      (click)="choose(opt.index)"
+                      >
+                      <span class="option-index">{{ opt.index + 1 }}</span>
+                      <span>{{ opt.description }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </main>
+      }
+    }
+  </div>
+} @else {
+  <div class="loading-panel">Loading your adventure...</div>
+}
+

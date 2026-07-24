@@ -1,0 +1,120 @@
+{
+  "title": "The Whispering Woods",
+  "author": "Claude",
+  "difficulty": "EASY",
+  "categories": ["Fantasy", "Forest"],
+  "sections": [
+    {
+      "id": 1,
+      "text": "You step off the old trail into the Whispering Woods. The trees seem to murmur as the path splits ahead: one way winds toward a shaft of sunlight, the other slips into deep shadow.",
+      "type": "BEGIN",
+      "options": [
+        {
+          "description": "Follow the sunlit path",
+          "gotoId": 2
+        },
+        {
+          "description": "Slip into the shadowy path",
+          "gotoId": 3
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "text": "The sunlit path opens onto a quiet glade with a babbling brook. Something glints beneath the water.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Reach into the cold water for the glinting object",
+          "gotoId": 4,
+          "consequence": {
+            "type": "LOSE_HEALTH",
+            "value": 2,
+            "text": "The water is freezing and numbs your hand, but you grab hold of something."
+          }
+        },
+        {
+          "description": "Keep walking and ignore it",
+          "gotoId": 5
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "text": "In the shadows, you hear low growling. A pair of eyes glow between the trees.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Stand your ground and shout",
+          "gotoId": 6,
+          "consequence": {
+            "type": "LOSE_HEALTH",
+            "value": 4,
+            "text": "A wolf lunges and claws your arm before darting off."
+          }
+        },
+        {
+          "description": "Back away slowly toward the light",
+          "gotoId": 2
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "text": "You pull out a small silver locket, warm despite the icy water. Wearing it, you feel strangely at ease.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Follow the brook downstream",
+          "gotoId": 7,
+          "consequence": {
+            "type": "GAIN_HEALTH",
+            "value": 2,
+            "text": "The locket's warmth soothes your chilled hand."
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "text": "The path continues to a clearing where an old woman tends a small fire, waving you over.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Sit and share her fire",
+          "gotoId": 7,
+          "consequence": {
+            "type": "GAIN_HEALTH",
+            "value": 3,
+            "text": "She shares warm broth and a bit of bread with you."
+          }
+        },
+        {
+          "description": "Thank her and hurry on",
+          "gotoId": 8
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "text": "Shaken but alive, you stumble forward until the trees thin out ahead.",
+      "type": "NODE",
+      "options": [
+        {
+          "description": "Press on toward the light",
+          "gotoId": 8
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "text": "You emerge from the woods at a hilltop overlooking a peaceful village, the locket warm against your chest. Your journey through the Whispering Woods ends here, safe and sound.",
+      "type": "END"
+    },
+    {
+      "id": 8,
+      "text": "You break through the treeline, scratched and tired but free of the woods at last.",
+      "type": "END"
+    }
+  ]
+}
