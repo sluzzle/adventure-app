@@ -28,10 +28,17 @@ export class GameComponent implements OnInit {
     return Math.max(0, Math.min(100, Math.round((g.health / g.maxHealth) * 100)));
   });
 
+  readonly healthTier = computed<'critical' | 'low' | 'normal'>(() => {
+    const percent = this.healthPercent();
+    if (percent <= 20) return 'critical';
+    if (percent <= 40) return 'low';
+    return 'normal';
+  });
+
   readonly progressPercent = computed(() => {
     const g = this.game();
     if (!g || g.totalSections === 0) return 0;
-    return Math.round((g.visitedCount / g.totalSections) * 100);
+    return Math.max(0, Math.min(100, Math.round((g.visitedCount / g.totalSections) * 100)));
   });
 
   private gameId!: string;

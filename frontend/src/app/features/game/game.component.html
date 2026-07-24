@@ -11,7 +11,9 @@
           <button type="button" class="link-btn" (click)="backToLibrary()">← Back to Library</button>
           <span class="book-title">{{ g.bookTitle }}</span>
           <div class="header-actions">
-            <div class="hp" [class.low]="g.health <= 3">❤️ {{ g.health }} / {{ g.maxHealth }}</div>
+            <div class="hp" [class.low]="healthTier() === 'low'" [class.critical]="healthTier() === 'critical'">
+              {{ healthTier() === 'critical' ? '💔' : '❤️' }} {{ g.health }} / {{ g.maxHealth }}
+            </div>
             @if (g.status === 'IN_PROGRESS') {
               <button
                 type="button"
@@ -29,9 +31,20 @@
           </div>
         </header>
         <div class="hp-bar-track">
-          <div class="hp-bar-fill" [class.low]="g.health <= 3" [style.width.%]="healthPercent()"></div>
+          <div
+            class="hp-bar-fill"
+            [class.low]="healthTier() === 'low'"
+            [class.critical]="healthTier() === 'critical'"
+            [style.width.%]="healthPercent()"
+            ></div>
         </div>
-        <div class="progress-label">Progression: {{ g.visitedCount }} / {{ g.totalSections }} sections visited</div>
+        <div class="progress-label">
+          <span>📖 Progression</span>
+          <span>{{ g.visitedCount }} / {{ g.totalSections }} sections &middot; {{ progressPercent() }}%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" [style.width.%]="progressPercent()"></div>
+        </div>
         <main class="story-card">
           @switch (g.status) {
             @case ('STOPPED') {
