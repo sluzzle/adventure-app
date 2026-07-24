@@ -1,0 +1,8 @@
+package com.adventurebook.model;
+
+public enum GameStatus {
+    IN_PROGRESS,
+    STOPPED,
+    WON,
+    DEAD
+}
